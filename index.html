@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Bus Simulator — Godot 4.x</title>
+  <link rel="icon" type="image/png" href="assets/ui/icon.png" />
+  <style>
+    :root {
+      --bg: #0f1622;
+      --card: #172133;
+      --border: #2a3a54;
+      --saffron: #ff9119;
+      --green: #1db954;
+      --gold: #ffd447;
+      --text: #eef3f8;
+      --muted: #a6b7cc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #0d1420 0%, #111b2c 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .tricolor {
+      height: 6px;
+      background: linear-gradient(90deg, #ff9933 0% 33%, #ffffff 33% 66%, #138808 66% 100%);
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    header {
+      text-align: center;
+      padding: 32px 16px 36px;
+      background: radial-gradient(circle at top, rgba(255, 145, 25, 0.16), transparent 65%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 145, 25, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(255, 145, 25, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto 22px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: 0.94; }
+    .btn-primary { background: var(--saffron); color: #111; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+    h2 {
+      font-size: 1.45rem;
+      color: var(--gold);
+      margin: 30px 0 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h3 {
+      color: #fff;
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+    .card p, .card li {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .card ul { padding-left: 18px; }
+    .note {
+      background: rgba(29, 185, 84, 0.12);
+      border: 1px solid rgba(29, 185, 84, 0.35);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 22px;
+      color: #d6f5e1;
+      font-size: 0.95rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    th { background: rgba(255, 255, 255, 0.05); color: var(--gold); }
+    tr:last-child td { border-bottom: none; }
+    kbd {
+      background: #0c121c;
+      border: 1px solid #3c5070;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      color: #fff;
+    }
+    code {
+      background: #0c121c;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #9ed4ff;
+      font-family: Consolas, monospace;
+    }
+    footer {
+      margin-top: 42px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="tricolor"></div>
+  <div class="container">
+    <header>
+      <div class="badge">Godot 4.x • GL Compatibility • Open Source</div>
+      <h1>Indian Bus Simulator</h1>
+      <p class="subtitle">
+        एक हल्का, स्मूथ और रियलिस्टिक 3D भारतीय बस सिम्युलेटर गेम — लो और मिडियम-एंड PC
+        (<strong>Intel Core i7-2600S @ 2.80GHz</strong> सहित) के लिए विशेष रूप से ऑप्टिमाइज़ किया गया।
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/gamehubbg/IndianBusSimulator" target="_blank" rel="noopener">
+          GitHub Repository देखें
+        </a>
+        <a class="btn btn-secondary" href="#how-to-play">
+          कैसे खेलें (How to Play)
+        </a>
+      </div>
+    </header>
+
+    <div class="note">
+      <strong>नोट:</strong> यह Godot 4 डेस्कटॉप गेम प्रोजेक्ट है। GitHub Pages पर सीधे 3D Godot इंजन नहीं चलता —
+      खेलने के लिए प्रोजेक्ट को डाउनलोड करके <strong>Godot 4.3+</strong> में <code>project.godot</code> खोलें और <strong>F5</strong> दबाएँ
+      (या Windows `.exe` / Web export तैयार करें)।
+    </div>
+
+    <h2>मुख्य विशेषताएँ (Features)</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>10 भारतीय बसें</h3>
+        <p>Star City (Tata-inspired), Viking Highway, V-9400 Multi-Axle, S-Touring, Skyline Express, BB-Coach, AC Sleeper, Govt Roadways, Private Luxury और Gramin Mini Bus।</p>
+      </div>
+      <div class="card">
+        <h3>रियलिस्टिक बस फिजिक्स</h3>
+        <p>2/3-एक्सल सस्पेंशन, 6-स्पीड + Reverse गियर, Auto/Manual ट्रांसमिशन, क्लच, एयर ब्रेक साउंड, फ्यूल, डैमेज और 6 कैमरा व्यूज़ (RHD ड्राइवर केबिन सहित)।</p>
+      </div>
+      <div class="card">
+        <h3>भारतीय सड़कें और ट्रैफ़िक</h3>
+        <p>लेफ्ट-हैंड ड्राइविंग नियम, डिवाइडर, टोल प्लाज़ा, पेट्रोल पंप, रेलवे क्रॉसिंग, ढाबा, पुलिस चौकी, मंदिर, ट्रैफ़िक सिग्नल, कार/ट्रक/ऑटो/बाइक/ट्रैक्टर और पैदल यात्री।</p>
+      </div>
+      <div class="card">
+        <h3>पैसेंजर, मौसम और करियर</h3>
+        <p>बस स्टॉप पर दरवाज़ा खोलकर यात्री चढ़ाना/उतारना, टिकट किराया, दिन/रात, बारिश/कोहरा/आंधी, 7 भारतीय रूट, 8 गेम मोड, गैराज अपग्रेड और ड्राइवर हायरिंग।</p>
+      </div>
+    </div>
+
+    <h2 id="how-to-play">कैसे खेलें (How to Play)</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Godot 4.3+</strong> (Standard build) डाउनलोड और इंस्टॉल करें।</li>
+        <li>इस रिपॉज़िटरी को GitHub से डाउनलोड या clone करें: <code>git clone https://github.com/gamehubbg/IndianBusSimulator.git</code></li>
+        <li>Godot खोलें → <strong>Import</strong> → <code>IndianBusSimulator/project.godot</code> चुनें।</li>
+        <li><strong>F5</strong> दबाएँ और खेलना शुरू करें।</li>
+        <li><strong>i7-2600S</strong> या पुराने PC पर सबसे अच्छे FPS के लिए Settings में <strong>Low</strong> या <strong>Medium</strong> चुनें।</li>
+      </ul>
+    </div>
+
+    <h2>कंट्रोल्स (Controls)</h2>
+    <table>
+      <thead>
+        <tr><th>Key</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>W</kbd> / <kbd>↑</kbd></td><td>Throttle (रेस)</td></tr>
+        <tr><td><kbd>S</kbd> / <kbd>↓</kbd></td><td>Brake / Reverse (Auto में)</td></tr>
+        <tr><td><kbd>A</kbd> / <kbd>D</kbd> या <kbd>←</kbd> / <kbd>→</kbd></td><td>Steer (स्टीयरिंग)</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Handbrake</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td>Clutch</td></tr>
+        <tr><td><kbd>E</kbd> / <kbd>Q</kbd></td><td>Gear Up / Down</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Auto / Manual Transmission बदलें</td></tr>
+        <tr><td><kbd>O</kbd></td><td>Passenger Door खोलें / बंद करें</td></tr>
+        <tr><td><kbd>H</kbd></td><td>Indian Dual-Tone Horn</td></tr>
+        <tr><td><kbd>L</kbd></td><td>Headlights</td></tr>
+        <tr><td><kbd>[</kbd> / <kbd>]</kbd></td><td>Left / Right Indicator</td></tr>
+        <tr><td><kbd>K</kbd></td><td>Hazard Lights</td></tr>
+        <tr><td><kbd>C</kbd></td><td>Camera बदलें (6 व्यूज़)</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Weather बदलें (Clear / Fog / Rain / Storm)</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Petrol Pump पर Refuel करें</td></tr>
+        <tr><td><kbd>ESC</kbd></td><td>Pause Menu</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      Indian Bus Simulator • Built with Godot 4.x &amp; GDScript • Zero paid assets or external APIs required.
+    </footer>
+  </div>
+</body>
+</html>
