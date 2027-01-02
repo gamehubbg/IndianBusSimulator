@@ -72,7 +72,9 @@ func _build_ui() -> void:
 	_add_nav_btn(nav, "🚌  BUS SELECTION (10)", func(): _rebuild_buses(); _show_panel("buses"))
 	_add_nav_btn(nav, "🔧  GARAGE & COMPANY", func(): _rebuild_garage(); _show_panel("garage"))
 	_add_nav_btn(nav, "⚙  SETTINGS", func(): _show_panel("settings"))
-	_add_nav_btn(nav, "✖  EXIT", func(): get_tree().quit())
+	# A browser tab cannot be closed by the game; quitting would just freeze it
+	if not OS.has_feature("web"):
+		_add_nav_btn(nav, "✖  EXIT", func(): get_tree().quit())
 
 	# Content area container
 	var content_bg := Panel.new()

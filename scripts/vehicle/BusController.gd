@@ -144,6 +144,8 @@ func _create_wheel(pos: Vector3, is_steer: bool, is_traction: bool, susp_stiff: 
 	w.suspension_travel = 0.24
 	w.damping_compression = 3.6
 	w.damping_relaxation = 4.4
+	# Default 6000 N is far too weak for a multi-tonne bus (it sank and got stuck)
+	w.suspension_max_force = mass * 9.8
 
 	var tire := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
@@ -257,7 +259,12 @@ func _physics_process(delta: float) -> void:
 
 	if fuel > 0.0 and health > 0.0 and not clutch_held and not door_open:
 		if current_gear == -1:
-			var rev_in := maxf(brake_in, throttle_in)
+			# Auto: brake pedal reverses, throttle stops the bus. Manual: throttle reverses.
+			var auto_tx := SettingsManager.auto_transmission
+			var rev_in := brake_in if auto_tx else throttle_in
+			if auto_tx and throttle_in > 0.05:
+				rev_in = 0.0
+				brake_val = throttle_in * max_brake_force
 			if speed_kmh < 26.0:
 				drive_force = -rev_in * max_engine_force * 0.62
 		elif current_gear > 0:
@@ -280,7 +287,8 @@ func _physics_process(delta: float) -> void:
 	if handbrake:
 		brake_val = max_brake_force * 1.35
 
-	engine_force = drive_force
+	# VehicleBody3D drives toward +Z, but this bus model faces -Z
+	engine_force = -drive_force
 	brake = brake_val
 
 	# RPM calculation & fuel burn

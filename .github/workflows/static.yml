@@ -31,13 +31,36 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Build web version of the game
+        run: |
+          set -euo pipefail
+          BASE=https://github.com/godotengine/godot/releases/download/4.3-stable
+          TPL="$HOME/.local/share/godot/export_templates/4.3.stable"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -O "$BASE/Godot_v4.3-stable_linux.x86_64.zip"
+          curl -sSfL -O "$BASE/Godot_v4.3-stable_export_templates.tpz"
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          mkdir -p "$TPL"
+          unzip -qj Godot_v4.3-stable_export_templates.tpz 'templates/web*' templates/version.txt -d "$TPL"
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p _site
+          touch _site/.gdignore
+          GODOT="$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64"
+          "$GODOT" --headless --path . --import
+          "$GODOT" --headless --path . --export-release Web _site/index.html
+          test -s _site/index.wasm
+          test -s _site/index.pck
+          # Keep the old information page at /about.html
+          cp index.html _site/about.html
+          sed -i 's#href="./"#href="index.html"#' _site/about.html
+          mkdir -p _site/assets/ui
+          cp assets/ui/icon.png _site/assets/ui/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

@@ -67,7 +67,7 @@ static func build_world(root: Node3D, route: Dictionary) -> Dictionary:
 			_add_box(root, Vector3(0.45, 0.12, 0.28), Vector3(px - side * 1.1, 6.02, float(z)), lamp_mat, false)
 
 	# Start Bus Terminal + Green Indian Signboard
-	_build_terminal(root, 12.0, str(route.get("name", "Indian Highway")))
+	_build_terminal(root, -24.0, str(route.get("name", "Indian Highway")))
 
 	# Police Chowki (blue & white booth inspired by reference screenshot!)
 	_build_police_chowki(root, Vector3(-13.5, 0, -55.0))

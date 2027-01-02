@@ -175,6 +175,8 @@ func _create_vehicle_node(t: Dictionary, dir: float) -> Node3D:
 
 	# Light kinematic collision body so impacts register with player bus
 	var sb := AnimatableBody3D.new()
+	# Must be off: this body is moved via its parent, otherwise the collider stays at the spawn point
+	sb.sync_to_physics = false
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = sz * 0.94
